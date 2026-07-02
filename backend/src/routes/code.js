@@ -76,6 +76,6 @@ router.post("/execute", (req, res) => {
     // 7. Send the successful terminal output back to the frontend
     return res.json({ output: stdout });
   });
-};);
+});
 
 export default router;
