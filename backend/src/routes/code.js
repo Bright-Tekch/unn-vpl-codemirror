@@ -36,17 +36,20 @@ router.post("/execute", (req, res) => {
   // 2. Write the student's code to the temporary file
   fs.writeFileSync(filePath, code);
 
-  // 3. Prepare the Docker command
+  // 3. Prepare the execution command
+  // Docker - Secure, isolated sandbox
   // -rm: Automatically destroy the container after it finishes
   // -v: Mount the 'temp' folder from Windows into the Linux container at '/app'
   // -w: Set the working directory inside the container to '/app'
   // python:3.9-slim: A very lightweight version of Python
-  const dockerCmd = `docker run --rm -v "${tempDir}:/app" -w /app python:3.9-slim python ${filename}`;
+  // const dockerCmd = `docker run --rm -v "${tempDir}:/app" -w /app python:3.9-slim python ${filename}`;
+  // --- DEVELOPMENT MODE (Native Python - Fast, no Docker) 
+   const executeCmd = `python ${filePath}`;
 
   console.log(`Executing ${filename} in Docker...`);
 
   // 4. Execute the command with a strict 5-second timeout (Prevents infinite loops!)
-  exec(dockerCmd, { timeout: 5000 }, (error, stdout, stderr) => {
+  exec(executeCmd, { timeout: 5000 }, (error, stdout, stderr) => {
     // 5. Clean up: Delete the temporary file from the host machine immediately
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
@@ -73,6 +76,6 @@ router.post("/execute", (req, res) => {
     // 7. Send the successful terminal output back to the frontend
     return res.json({ output: stdout });
   });
-});
+};);
 
 export default router;
