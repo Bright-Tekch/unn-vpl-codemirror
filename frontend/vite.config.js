@@ -11,6 +11,7 @@ export default defineConfig({
       // CRITICAL FOR OFFLINE MODE:
       // Instructs the Service Worker to pre-cache all core application files.
       workbox: {
+        navigateFallback: '/index.html',
         globPatterns: ["**/*.{js,css,html,ico,png,svg,json}"],
       },
 
