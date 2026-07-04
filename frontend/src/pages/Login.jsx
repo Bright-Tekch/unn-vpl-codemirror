@@ -1,76 +1,75 @@
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
 
-export default function Login() {
+const Login = () => {
+  const [matricNo, setMatricNo] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleFakeLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    // Later, you will add the actual fetch() call to '/api/auth/login' here
-    navigate("/dashboard");
+    setError("");
+
+    try {
+      // Because we set up the Vite proxy, we just use the relative URL
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ matric_no: matricNo, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Login failed");
+      }
+
+      // Save the user data to localStorage so they stay logged in
+      localStorage.setItem("vpl_user", JSON.stringify(data.user));
+
+      // Redirect to the coding lab interface
+      navigate("/lab/test-assignment");
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        height: "100vh",
-        fontFamily: "sans-serif",
-        background: "#f4f4f9",
-      }}
-    >
-      <form
-        onSubmit={handleFakeLogin}
-        style={{
-          background: "white",
-          padding: "2rem",
-          borderRadius: "8px",
-          boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
-          display: "flex",
-          flexDirection: "column",
-          gap: "15px",
-          width: "300px",
-        }}
-      >
-        <h2 style={{ textAlign: "center", margin: "0 0 10px 0" }}>
-          UNN VPL Login
-        </h2>
-        <input
-          type="text"
-          placeholder="Matriculation Number"
-          required
-          style={{
-            padding: "10px",
-            border: "1px solid #ccc",
-            borderRadius: "4px",
-          }}
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          required
-          style={{
-            padding: "10px",
-            border: "1px solid #ccc",
-            borderRadius: "4px",
-          }}
-        />
-        <button
-          type="submit"
-          style={{
-            padding: "10px",
-            background: "#007ACC",
-            color: "white",
-            border: "none",
-            borderRadius: "4px",
-            cursor: "pointer",
-            fontWeight: "bold",
-          }}
-        >
-          Login
-        </button>
+    <div className="login-container">
+      <h2>UNN VPL Login</h2>
+      {error && <p style={{ color: "red" }}>{error}</p>}
+
+      <form onSubmit={handleLogin}>
+        <div>
+          <label>Matriculation Number</label>
+          <input
+            type="text"
+            placeholder="e.g. 2022/123456"
+            value={matricNo}
+            onChange={(e) => setMatricNo(e.target.value)}
+            required
+          />
+        </div>
+
+        <div>
+          <label>Password</label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+
+        <button type="submit">Log In</button>
       </form>
+
+      <p>
+        Need an account? <Link to="/register">Register here</Link>
+      </p>
     </div>
   );
-}
+};
+
+export default Login;

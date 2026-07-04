@@ -1,12 +1,44 @@
-import mysql from 'mysql2/promise';
-import dotenv from 'dotenv';
+import sqlite3 from "sqlite3";
+import { open } from "sqlite";
+import dotenv from "dotenv";
+
 dotenv.config();
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'vpl_db',
+// Create the connection promise
+const dbPromise = open({
+  filename: "./vpl_database.sqlite",
+  driver: sqlite3.Database,
 });
 
-export default pool;
+// Initialize tables once the connection opens
+dbPromise
+  .then(async (db) => {
+    console.log("SQLite Database Connected & Tables Initialized");
+
+    await db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      matric_no TEXT UNIQUE NOT NULL,
+      name TEXT NOT NULL,
+      password TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+    await db.exec(`
+    CREATE TABLE IF NOT EXISTS submissions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      matric_no TEXT NOT NULL,
+      code TEXT NOT NULL,
+      output TEXT,
+      status TEXT NOT NULL,
+      submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+  })
+  .catch((err) => {
+    console.error("Failed to initialize SQLite database:", err);
+  });
+
+// THIS IS THE CRITICAL LINE THAT FIXES THE CRASH:
+export default dbPromise;
